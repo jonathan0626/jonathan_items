@@ -102,3 +102,8 @@ node --test tests/nui.test.cjs
 ```
 
 These tests simulate ESX, database responses and NUI callbacks. Before deployment, verify the real inventory bridge with a full bag, a cancelled preview, a successful claim and a resource restart.
+
+<p align="center">
+  <a href="https://github.com/jonathan0626#fivem-scripts"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/all-mobile.svg"><img width="100%" src="./docs/images/j-tech/all.svg" alt="J-Tech Scripts — All 12 FiveM scripts"></picture></a><br>
+  <a href="https://github.com/jonathan0626/jonathan_storage"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/storage-mobile.svg"><img width="33.33%" src="./docs/images/j-tech/storage.svg" alt="Linked Storage — One safe, many sites"></picture></a><a href="https://github.com/jonathan0626/jonathan_afk"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/afk-mobile.svg"><img width="33.33%" src="./docs/images/j-tech/afk.svg" alt="AFK Rewards — Timed payouts"></picture></a><a href="https://github.com/jonathan0626/jonathan_totem"><picture><source media="(max-width: 720px)" srcset="./docs/images/j-tech/totem-mobile.svg"><img width="33.33%" src="./docs/images/j-tech/totem.svg" alt="Revival Totem — Automatic revival"></picture></a>
+</p>
