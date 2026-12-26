@@ -17,10 +17,17 @@ const actions = {
 let current;
 
 async function post(route, body) {
-  const response = await fetch('https://' + GetParentResourceName() + '/' + route, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-  });
-  if (!response.ok || !(await response.json()).ok) throw new Error('Callback failed');
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    const response = await fetch('https://' + GetParentResourceName() + '/' + route, {
+      signal: controller.signal,
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+    if (!response.ok || !(await response.json()).ok) throw new Error('Callback failed');
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function validItems(items) {
@@ -152,7 +159,7 @@ window.addEventListener('message', ({data}) => {
 });
 function ready(attempt = 0) {
   post('ready', {}).catch(() => {
-    if (attempt < 3) setTimeout(() => ready(attempt + 1), 400);
+    if (attempt < 3) setTimeout(() => { if (!current) ready(attempt + 1); }, 400);
   });
 }
 if (typeof GetParentResourceName === 'function') ready();

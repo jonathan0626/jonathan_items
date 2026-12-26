@@ -23,25 +23,30 @@ function node() {
   });
 }
 
-function fixture(reject = '') {
+function fixture(reject = '', stall = '') {
   const window = node(), document = node(), nodes = {}, calls = [];
   for (const [tag,id] of read('index.html').matchAll(/<[^>]*?\bid="([^"]+)"[^>]*>/g)) {
     nodes[id] = Object.assign(node(), {hidden: /\bhidden\b/.test(tag)});
   }
   document.createElement = document.createElementNS = node;
   document.getElementById = id => nodes[id];
+  const timers = new Set();
   const context = {
+    AbortController,
+    setTimeout(fn) { timers.add(fn); return fn; },
+    clearTimeout(fn) { timers.delete(fn); },
     window, document, GetParentResourceName: () => 'renamed',
     async fetch(url, opts) {
       const action = url.replace('https://renamed/', '');
       assert.equal(opts.method, 'POST');
       calls.push([action, JSON.parse(opts.body)]);
+      if (action === stall) return new Promise((_, fail) => opts.signal.addEventListener('abort', fail));
       return {ok:action !== reject, json: async () => ({ok:true})};
     }
   };
   for (const file of ['icons.js','app.js']) runInNewContext(read(file), context);
   const send = (action, data) => window.emit('message', {data:{action,data}});
-  return {nodes, calls, send, esc: () => document.emit('keydown', {key:'Escape'}),
+  return {nodes, calls, timers, send, esc: () => document.emit('keydown', {key:'Escape'}),
     show: overrides => send('show', {id:9, packType:'all', items:rows, packLabel:'補給', ...overrides})};
 }
 
@@ -94,6 +99,22 @@ test('no replay on a lost callback, Escape remains available', async () => {
   nodes.submit.emit('click');
   esc();
   assert.deepEqual(calls.slice(2),[['claimPack',{id:9}],['closePack',{id:9}]]);
+});
+
+test('a stalled close releases the Escape key without repeating a claim', async () => {
+  const {show, nodes, calls, esc, timers} = fixture('', 'closePack');
+  show();
+  nodes.submit.emit('click');
+  esc();
+  await settle();
+  assert.equal(timers.size, 1);
+  for (const fn of timers) fn();
+  await settle();
+  assert.equal(timers.size, 0);
+  assert.match(nodes.status.textContent, /Esc/);
+  nodes.submit.emit('click');
+  esc();
+  assert.deepEqual(calls.slice(2).map(row => row[0]), ['claimPack','closePack','closePack']);
 });
 
 test('large packs search by text, and the first Escape clears the filter', () => {
